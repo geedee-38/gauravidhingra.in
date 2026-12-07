@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="theme-color" content="#0a0a0a"/>
+<meta name="description" content="Gauravi Dhingra — 60+ brands. One brand-first brain. Brand and account leadership across India, the UK and Dubai."/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<title>Gauravi Dhingra — 60+ brands, one brand-first brain</title>
+<script>
+{
+  // Résumé download. Inside a Claude artifact the page cannot start a
+  // download itself, so the PDF goes through the platform's downloads
+  // capability. Elsewhere (a normal web host) the link's own download works.
+  const NAME = "Gauravi-Dhingra-Resume.pdf";
+  let pdf = null, dl;
+  fetch("resume.pdf").then(r => r.ok ? r.blob() : null).then(b => { pdf = b; }).catch(() => {});
+  const getDl = () => dl || (dl = (window.claude && window.claude.use)
+    ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null));
+  getDl();
+  window.__gdResume = async (ev) => {
+    if (!(window.claude && window.claude.use)) return; // plain hosting: let the link download
+    ev.preventDefault();
+    try {
+      const data = pdf || await fetch("resume.pdf").then(r => r.blob());
+      const d = await getDl();
+      if (!d) throw new Error("unavailable");
+      await d.save({ filename: NAME, data });
+    } catch (e) {
+      if (e && e.code === "declined") return;
+      if (e && e.code === "host_unavailable") {
+        alertBox("To download the résumé, open this page in a browser on your computer.");
+      }
+    }
+  };
+  function alertBox(msg) {
+    const n = document.createElement("div");
+    n.textContent = msg;
+    n.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;" +
+      "background:#0a0a0a;color:#fff;padding:12px 18px;border-radius:12px;font:500 14px/1.4 Onest,sans-serif;max-width:90vw";
+    document.body.appendChild(n);
+    setTimeout(() => n.remove(), 5000);
+  }
+}
+</script>
+<script defer src="static/js/main.js"></script>
+<link href="static/css/main.css" rel="stylesheet"/>
+</head>
+<body>
+<noscript>You need to enable JavaScript to run this site.</noscript>
+<div id="root"></div>
+</body>
+</html>
